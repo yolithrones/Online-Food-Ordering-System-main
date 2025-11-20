@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - RestaurantHub{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-search"></i> Search Results</h2>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="get" class="d-flex mb-3">
+            <input class="form-control me-2" type="search" name="q" value="{{ query }}" placeholder="Search restaurants or dishes...">
+            <select name="category" class="form-control me-2" style="max-width: 200px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <select name="food_type" class="form-control me-2" style="max-width: 200px;">
+                <option value="">All Food Types</option>
+                {% for ft in food_types %}
+                    <option value="{{ ft.id }}" {% if request.GET.food_type == ft.id|stringformat:"s" %}selected{% endif %}>
+                        {{ ft.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+{% if restaurants or dishes %}
+    {% if restaurants %}
+        <h3 class="mb-3">Restaurants</h3>
+        <div class="row mb-4">
+            {% for restaurant in restaurants %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>{{ restaurant.name }}</h5>
+                            <p>{{ restaurant.description|truncatewords:15 }}</p>
+                            <a href="{% url 'restaurants:restaurant_detail' restaurant.id %}" class="btn btn-sm btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if dishes %}
+        <h3 class="mb-3">Dishes</h3>
+        <div class="row">
+            {% for dish in dishes %}
+                <div class="col-md-3 mb-4">
+                    <div class="card">
+                        {% if dish.image %}
+                            <img src="{{ dish.image.url }}" class="card-img-top" alt="{{ dish.name }}" style="height: 150px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ dish.name }}</h6>
+                            <p class="card-text small">{{ dish.restaurant.name }}</p>
+                            <p class="h6 text-primary">${{ dish.price }}</p>
+                            <a href="{% url 'restaurants:restaurant_detail' dish.restaurant.id %}" class="btn btn-sm btn-primary">View Restaurant</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No results found. Try a different search term.
+    </div>
+{% endif %}
+{% endblock %}
+

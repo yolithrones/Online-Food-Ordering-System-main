@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Restaurant Dashboard - RestaurantHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Restaurant Dashboard</h2>
+    </div>
+</div>
+
+{% if restaurant %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-shop"></i> {{ restaurant.name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        {% if restaurant.logo %}
+                        <img src="{{ restaurant.logo.url }}" alt="{{ restaurant.name }}" class="img-fluid mb-3" style="max-height: 150px;">
+                        {% endif %}
+                        <p><strong>Description:</strong> {{ restaurant.description }}</p>
+                        <p><strong>Address:</strong> {{ restaurant.address }}</p>
+                        <p><strong>Phone:</strong> {{ restaurant.phone }}</p>
+                        {% if restaurant.email %}
+                        <p><strong>Email:</strong> {{ restaurant.email }}</p>
+                        {% endif %}
+                        <p><strong>Rating:</strong> {{ restaurant.rating }}/5.0 ({{ restaurant.total_reviews }} reviews)</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge bg-{{ restaurant.is_active|yesno:'success,danger' }}">
+                                {{ restaurant.is_active|yesno:'Active,Inactive' }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{% url 'restaurants:edit_restaurant' %}" class="btn btn-primary mb-2">
+                            <i class="bi bi-pencil"></i> Edit Restaurant
+                        </a>
+                        <br>
+                        <a href="{% url 'restaurants:upload_menu_card' %}" class="btn btn-secondary mb-2">
+                            <i class="bi bi-upload"></i> Upload Menu Card
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_dishes }}</h3>
+                <p class="text-muted">Total Dishes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success">{{ available_dishes }}</h3>
+                <p class="text-muted">Available Dishes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info">{{ total_orders }}</h3>
+                <p class="text-muted">Total Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-warning">{{ pending_orders }}</h3>
+                <p class="text-muted">Pending Orders</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-list-check"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'restaurants:manage_dishes' %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-menu-button-wide"></i> Manage Dishes
+                </a>
+                <a href="{% url 'restaurants:add_dish' %}" class="btn btn-outline-success w-100 mb-2">
+                    <i class="bi bi-plus-circle"></i> Add New Dish
+                </a>
+                <a href="{% url 'restaurants:restaurant_orders' %}" class="btn btn-outline-info w-100 mb-2">
+                    <i class="bi bi-cart-check"></i> View Orders
+                </a>
+                <a href="{% url 'restaurants:manage_videos' %}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="bi bi-camera-video"></i> Manage Videos
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Orders</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.customer.username }}</td>
+                                <td>${{ order.total_amount }}</td>
+                                <td><span class="badge bg-{{ order.get_status_display_class }}">{{ order.get_status_display }}</span></td>
+                                <td>{{ order.created_at|date:"M d, H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'restaurants:restaurant_orders' %}" class="btn btn-primary w-100 mt-2">View All Orders</a>
+                {% else %}
+                <p class="text-muted text-center">No orders yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4>Welcome to RestaurantHub!</h4>
+    <p>You need to register your restaurant to get started.</p>
+    <a href="{% url 'restaurants:register_restaurant' %}" class="btn btn-primary">Register Your Restaurant</a>
+</div>
+{% endif %}
+{% endblock %}
+

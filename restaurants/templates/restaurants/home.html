@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - RestaurantHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-4 text-center mb-4">Welcome to RestaurantHub</h1>
+        <p class="lead text-center">Discover amazing restaurants and order your favorite food online</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <form action="{% url 'restaurants:search' %}" method="get" class="d-flex">
+            <input class="form-control me-2" type="search" name="q" placeholder="Search restaurants or dishes..." aria-label="Search">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3">Browse by Category</h3>
+        <div class="d-flex flex-wrap gap-2">
+            {% for category in categories %}
+                <a href="{% url 'restaurants:search' %}?category={{ category.id }}" class="btn btn-outline-primary">
+                    {{ category.name }}
+                </a>
+            {% empty %}
+                <p class="text-muted">No categories available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3">Filter by Food Type</h3>
+        <div class="d-flex flex-wrap gap-2">
+            {% for food_type in food_types %}
+                <a href="{% url 'restaurants:search' %}?food_type={{ food_type.id }}" class="btn btn-outline-success">
+                    {{ food_type.name }}
+                </a>
+            {% empty %}
+                <p class="text-muted">No food types available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-3">Featured Restaurants</h3>
+    </div>
+    {% for restaurant in restaurants %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if restaurant.logo %}
+                    <img src="{{ restaurant.logo.url }}" class="card-img-top" alt="{{ restaurant.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-building text-white" style="font-size: 3rem;"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ restaurant.name }}</h5>
+                    <p class="card-text">{{ restaurant.description|truncatewords:20 }}</p>
+                    <div class="mb-2">
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-star-fill"></i> {{ restaurant.rating|floatformat:1 }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'restaurants:restaurant_detail' restaurant.id %}" class="btn btn-primary w-100">
+                        View Menu <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No restaurants available yet. Check back soon!
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

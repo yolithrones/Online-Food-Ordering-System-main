@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Video - RestaurantHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Delete Video</h3>
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to delete <strong>{{ video.title }}</strong>?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger w-100">Yes, Delete Video</button>
+                    <a href="{% url 'restaurants:manage_videos' %}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

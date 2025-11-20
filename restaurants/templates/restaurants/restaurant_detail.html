@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ restaurant.name }} - RestaurantHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        {% if restaurant.logo %}
+            <img src="{{ restaurant.logo.url }}" class="img-fluid rounded" alt="{{ restaurant.name }}">
+        {% else %}
+            <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 300px;">
+                <i class="bi bi-building text-white" style="font-size: 5rem;"></i>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <h1>{{ restaurant.name }}</h1>
+        <p class="lead">{{ restaurant.description }}</p>
+        <div class="mb-3">
+            <span class="badge bg-warning text-dark">
+                <i class="bi bi-star-fill"></i> {{ restaurant.rating|floatformat:1 }} ({{ restaurant.total_reviews }} reviews)
+            </span>
+            {% if user.is_authenticated and user.is_customer and has_ordered %}
+                {% if user_review %}
+                    <a href="{% url 'orders:add_review' restaurant.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil"></i> Edit Review
+                    </a>
+                {% else %}
+                    <a href="{% url 'orders:add_review' restaurant.id %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-star"></i> Write Review
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <p><i class="bi bi-geo-alt"></i> {{ restaurant.address }}</p>
+        <p><i class="bi bi-telephone"></i> {{ restaurant.phone }}</p>
+        {% if restaurant.email %}
+            <p><i class="bi bi-envelope"></i> {{ restaurant.email }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if restaurant.menu_card %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Menu Card</h3>
+        <img src="{{ restaurant.menu_card.url }}" class="img-fluid" alt="Menu Card">
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-3">Menu</h3>
+        {% for category in categories %}
+            <h4 class="mt-4 mb-3">{{ category.name }}</h4>
+            <div class="row">
+                {% for dish in dishes %}
+                    {% if dish.category == category %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                {% if dish.image %}
+                                    <img src="{{ dish.image.url }}" class="card-img-top" alt="{{ dish.name }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ dish.name }}</h5>
+                                    <p class="card-text">{{ dish.description|truncatewords:15 }}</p>
+                                    <div class="mb-2">
+                                        <span class="badge bg-success">{{ dish.food_type.name }}</span>
+                                    </div>
+                                    <h4 class="text-primary">${{ dish.price }}</h4>
+                                </div>
+                                <div class="card-footer">
+                                    {% if user.is_authenticated and user.is_customer %}
+                                        <a href="{% url 'orders:add_to_cart' dish.id %}" class="btn btn-primary w-100">
+                                            <i class="bi bi-cart-plus"></i> Add to Cart
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary w-100">
+                                            Login to Order
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No dishes available in this restaurant yet.
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if restaurant.videos.exists %}
+<div class="row mb-4 mt-4">
+    <div class="col-12">
+        <h3>Restaurant Videos</h3>
+        <div class="row">
+            {% for video in restaurant.videos.all %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ video.title }}</h5>
+                        <p class="text-muted">{{ video.description|truncatewords:20|default:"No description" }}</p>
+                        <a href="{{ video.video_url }}" target="_blank" class="btn btn-primary">
+                            <i class="bi bi-play-circle"></i> Watch Video
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mb-4 mt-4">
+    <div class="col-12">
+        <h3>Reviews & Ratings</h3>
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="mb-0">{{ review.customer.username }}</h5>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        <div>
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                    <i class="bi bi-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if review.comment %}
+                    <p class="mb-0">{{ review.comment }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <p>No reviews yet. Be the first to review this restaurant!</p>
+            </div>
+        {% endif %}
+        
+        {% if user.is_authenticated and user.is_customer and has_ordered and not user_review %}
+            <a href="{% url 'orders:add_review' restaurant.id %}" class="btn btn-primary mt-2">
+                <i class="bi bi-star"></i> Write the First Review
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
